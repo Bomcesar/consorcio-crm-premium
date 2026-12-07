@@ -1,5 +1,5 @@
 import { createClient } from "@/lib/supabase/client";
-import { getAuthenticatedUser } from "@/lib/auth-user";
+import { getAuthenticatedUser, hasPermission } from "@/lib/auth-user";
 import type { LiveRoom } from "@/lib/live/types";
 import { nomeSalaLiveKit } from "@/lib/live/livekit-compartilhado";
 
@@ -96,6 +96,16 @@ export async function criarLive(payload: {
 }): Promise<LiveRoom> {
   const user = await getAuthenticatedUser();
   const supabase = createClient();
+
+  if (!user.perfil || user.perfil === "") {
+    throw new Error("sem_permissao_live");
+  }
+
+  const isAdminOrGestor = user.perfil === "Administrador" || user.perfil === "Gestor";
+
+  if (!isAdminOrGestor && !hasPermission(user, "live.iniciar")) {
+    throw new Error("sem_permissao_live");
+  }
 
   // A sala LiveKit é derivada do id da live; geramos o id antes
   // para que o nome da sala seja determinístico e único.

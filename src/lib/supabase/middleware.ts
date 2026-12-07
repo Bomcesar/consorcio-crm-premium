@@ -3,9 +3,17 @@ import { NextResponse, type NextRequest } from "next/server";
 import { hasPermissionForPerfil } from "@/lib/permission-rules";
 import { ADMIN_ONLY_ROUTES, ROUTE_PERMISSIONS } from "@/lib/route-permissions";
 
+function getSupabaseAnonKey(): string {
+  return (
+    process.env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ??
+    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY ??
+    ""
+  );
+}
+
 export function isSupabaseConfigured(): boolean {
   const url = process.env.NEXT_PUBLIC_SUPABASE_URL;
-  const key = process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY;
+  const key = getSupabaseAnonKey();
   return Boolean(
     url &&
       key &&
@@ -36,12 +44,16 @@ export async function updateSession(request: NextRequest) {
   const isPublicAsset =
     request.nextUrl.pathname.startsWith("/_next") ||
     request.nextUrl.pathname.startsWith("/api/auth");
-  const isPublicProposal = request.nextUrl.pathname.startsWith("/proposta/");
-  const isPublicProposalApi = request.nextUrl.pathname.startsWith("/api/propostas/");
+const isPublicProposal = request.nextUrl.pathname.startsWith("/proposta/");
+const isPublicProposalApi = request.nextUrl.pathname.startsWith("/api/propostas/");
+// Cadastro público por link: acessível sem autenticação.
+const isPublicCadastro = request.nextUrl.pathname.startsWith("/cadastro/");
+const isPublicCadastroApi = request.nextUrl.pathname.startsWith("/api/cadastro/");
   // Sala pública de live: acessível somente por token (convidado externo).
   const isPublicLive = request.nextUrl.pathname.startsWith("/live/convite/");
   const isPublicLiveApi = request.nextUrl.pathname.startsWith("/api/live/convite/");
   const isPublicLiveRoute = isPublicLive || isPublicLiveApi;
+const isPublicCadastroRoute = isPublicCadastro || isPublicCadastroApi;
 
   if (isPublicAsset) {
     return supabaseResponse;
@@ -55,7 +67,7 @@ export async function updateSession(request: NextRequest) {
       return supabaseResponse;
     }
     // Sem sessão demo — redirecionar para login (exceto rotas públicas)
-    if (!isAuthRoute && !isPublicProposal && !isPublicProposalApi && !isPublicLiveRoute) {
+    if (!isAuthRoute && !isPublicProposal && !isPublicProposalApi && !isPublicLiveRoute && !isPublicCadastroRoute) {
       const url = request.nextUrl.clone();
       url.pathname = "/login";
       return NextResponse.redirect(url);
@@ -64,7 +76,7 @@ export async function updateSession(request: NextRequest) {
   }
 
   if (!isSupabaseConfigured()) {
-    if (!isAuthRoute && !isPublicProposal && !isPublicProposalApi && !isPublicLiveRoute) {
+    if (!isAuthRoute && !isPublicProposal && !isPublicProposalApi && !isPublicLiveRoute && !isPublicCadastroRoute) {
       const url = request.nextUrl.clone();
       url.pathname = "/login";
       return NextResponse.redirect(url);
@@ -74,7 +86,7 @@ export async function updateSession(request: NextRequest) {
 
   const supabase = createServerClient(
     process.env.NEXT_PUBLIC_SUPABASE_URL!,
-    process.env.NEXT_PUBLIC_SUPABASE_ANON_KEY!,
+    getSupabaseAnonKey(),
     {
       cookies: {
         getAll() {
@@ -93,7 +105,7 @@ export async function updateSession(request: NextRequest) {
     data: { user },
   } = await supabase.auth.getUser();
 
-  if (!user && !isAuthRoute && !isPublicProposal && !isPublicProposalApi && !isPublicLiveRoute) {
+  if (!user && !isAuthRoute && !isPublicProposal && !isPublicProposalApi && !isPublicLiveRoute && !isPublicCadastroRoute) {
     const url = request.nextUrl.clone();
     url.pathname = "/login";
     return NextResponse.redirect(url);

@@ -37,9 +37,23 @@ export function hashTokenConvite(token: string): string {
  * para auditoria sem armazenar o endereço em texto puro (LGPD).
  */
 export function hashIp(ip: string | null): string {
-  const salt = process.env.LIVE_IP_HASH_SALT || process.env.SUPABASE_SERVICE_ROLE_KEY || "live";
+  const salt = process.env.LIVE_IP_HASH_SALT;
+
+  if (!salt) {
+    const isProduction = process.env.NODE_ENV === "production";
+    if (isProduction) {
+      throw new Error(
+        "LIVE_IP_HASH_SALT não configurado. Em produção, esta variável é obrigatória para geração de hash de IP (LGPD).",
+      );
+    }
+    console.warn(
+      "[live] LIVE_IP_HASH_SALT não configurado — usando salt efêmero de desenvolvimento. Hashes de IP não serão consistentes entre reinicializações. Configure LIVE_IP_HASH_SALT para produção.",
+    );
+  }
+
+  const effectiveSalt = salt ?? "dev-live-ip-salt";
   if (!ip) return "";
-  return createHash("sha256").update(`${salt}:${ip}`).digest("hex").slice(0, 32);
+  return createHash("sha256").update(`${effectiveSalt}:${ip}`).digest("hex").slice(0, 32);
 }
 
 export function extrairIp(headers: Headers): string | null {

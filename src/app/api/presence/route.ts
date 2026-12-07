@@ -30,13 +30,13 @@ export async function POST(request: Request) {
       );
 
     if (upsertError) {
-      console.error("Erro ao atualizar status:", upsertError);
-      return NextResponse.json({ error: "Não foi possível atualizar o status." }, { status: 500 });
+      console.error("Erro ao atualizar status:", JSON.stringify(upsertError, null, 2));
+      return NextResponse.json({ error: "Não foi possível atualizar o status.", details: upsertError }, { status: 500 });
     }
 
     return NextResponse.json({ success: true });
   } catch (error) {
-    console.error("Erro no endpoint de presença:", error);
-    return NextResponse.json({ error: "Erro interno." }, { status: 500 });
+    console.error("Erro no endpoint de presença:", JSON.stringify(error, null, 2));
+    return NextResponse.json({ error: "Erro interno.", details: String(error) }, { status: 500 });
   }
 }

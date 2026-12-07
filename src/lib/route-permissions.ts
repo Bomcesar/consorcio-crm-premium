@@ -19,6 +19,8 @@ export const ROUTE_PERMISSIONS: Record<string, string[]> = {
   "/relatorios": ["relatorios.ver"],
   "/metas": ["metas.ver"],
   "/credito-investimento": ["credito_investimento.visualizar"],
+  "/playbooks": ["playbooks.visualizar"],
+  "/apresentacao-comercial": ["apresentacao_comercial.visualizar"],
 };
 
 export const ADMIN_ONLY_ROUTES = new Set<string>();

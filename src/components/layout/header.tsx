@@ -149,6 +149,7 @@ export function Header() {
                 </Avatar>
                 <div className="flex flex-col items-start text-left">
                   <span className="text-sm font-medium leading-none">{displayName}</span>
+                  <span className="text-xs text-muted-foreground leading-none">{perfilLabel}</span>
                   <Badge variant={statusBadge.variant} className="mt-1 h-4 px-1 text-[10px]">
                     {statusBadge.label}
                   </Badge>

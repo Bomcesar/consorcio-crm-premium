@@ -51,6 +51,7 @@ const ALLOWED_BY_PERFIL: Record<string, string[]> = {
     "links_uteis.visualizar", "links_uteis.criar", "links_uteis.editar",
     "materiais.ver", "materiais.criar", "materiais.editar",
     "relatorios.ver",
+    "apresentacao_comercial.visualizar", "apresentacao_comercial.criar", "apresentacao_comercial.editar",
   ],
   "Consultor": [
     "dashboard.visualizar",
@@ -65,6 +66,7 @@ const ALLOWED_BY_PERFIL: Record<string, string[]> = {
     "credito_investimento.visualizar", "credito_investimento.criar", "credito_investimento.editar",
     "pos_venda.ver", "pos_venda.criar", "pos_venda.editar",
     "relatorios.ver",
+    "apresentacao_comercial.visualizar", "apresentacao_comercial.criar", "apresentacao_comercial.editar",
   ],
   "Consultor em prévia": [
     "dashboard.visualizar",

@@ -50,7 +50,8 @@ export function LiveHub() {
       try {
         const user = await getAuthenticatedUser();
         setPerfil(user.perfil);
-        setPodeIniciar(hasPermission(user, "live.iniciar") || hasPermission(user, "live.acessar"));
+        const podeIniciarDefault = user.perfil === "Administrador" || user.perfil === "Gestor";
+        setPodeIniciar(podeIniciarDefault || hasPermission(user, "live.iniciar"));
 
         const [a, h] = await Promise.all([getLivesAtivas(), getHistoricoLives(10)]);
         setAtivas(a);

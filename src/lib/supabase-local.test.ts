@@ -11,6 +11,10 @@ import { createClient, type SupabaseClient } from "@supabase/supabase-js";
 import { readFileSync } from "fs";
 import path from "path";
 
+function getSupabaseAnonKey(env: Record<string, string>): string {
+  return env.NEXT_PUBLIC_SUPABASE_PUBLISHABLE_KEY ?? env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "";
+}
+
 function loadEnvLocal(): Record<string, string> {
   // A suíte fala com o Supabase LOCAL, então usa as credenciais locais de
   // desenvolvimento. `process.env` tem prioridade; na falta, lê .env.local.dev.
@@ -33,7 +37,7 @@ function loadEnvLocal(): Record<string, string> {
       if (eq === -1) continue;
       env[trimmed.slice(0, eq)] = trimmed.slice(eq + 1);
     }
-    if (env.NEXT_PUBLIC_SUPABASE_ANON_KEY) return env;
+    if (getSupabaseAnonKey(env)) return env;
   }
   return {};
 }
@@ -41,7 +45,7 @@ function loadEnvLocal(): Record<string, string> {
 const env = loadEnvLocal();
 const LOCAL_URL = process.env.SUPABASE_LOCAL_URL ?? "http://127.0.0.1:54321";
 const LOCAL_ANON =
-  process.env.SUPABASE_LOCAL_ANON_KEY ?? env.NEXT_PUBLIC_SUPABASE_ANON_KEY ?? "";
+  process.env.SUPABASE_LOCAL_ANON_KEY ?? getSupabaseAnonKey(env) ?? "";
 
 // Probe de disponibilidade: só roda a suíte quando o serviço responde.
 let SUPABASE_DISPONIVEL = false;

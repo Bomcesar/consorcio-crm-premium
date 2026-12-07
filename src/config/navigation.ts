@@ -4,25 +4,28 @@ import {
   Users,
   Phone,
   Mail,
-   Calendar,
-   MessageCircle,
-   Handshake,
-   Headphones,
-   Building2,
-   UserSearch,
-   BookOpen,
-   BarChart3,
-   Settings,
-   TrendingUp,
-   FileText,
-   Link2,
-   Wifi,
-   Target,
-   type LucideIcon,
+  Calendar,
+  MessageCircle,
+  Handshake,
+  Headphones,
+  Building2,
+  UserSearch,
+  BookOpen,
+  BarChart3,
+  Settings,
+  TrendingUp,
+  FileText,
+  Link2,
+  Wifi,
+  Target,
+  type LucideIcon,
   Megaphone,
   Radio,
   Receipt,
   DollarSign,
+  Book,
+  Calculator,
+  Presentation,
 } from "lucide-react";
 import { ROUTE_PERMISSIONS } from "@/lib/route-permissions";
 
@@ -71,13 +74,25 @@ const NAV_ITEMS_BASE: NavItem[] = [
   { title: "Links úteis", href: "/links-uteis", icon: Link2, allowedRoles: ["Administrador", "Gestor Pleno", "Gestor", "Consultor Pleno", "Consultor", "Secretaria", "Indicador", "Trainee"] },
   { title: "Relatórios", href: "/relatorios", icon: BarChart3, allowedRoles: ["Administrador", "Gestor Pleno", "Gestor", "Consultor Pleno", "Consultor", "Secretaria", "Indicador", "Trainee"] },
   { title: "Configurações", href: "/configuracoes", icon: Settings, allowedRoles: [...PERFIS_VISIBILIDADE] },
+  { title: "Links de Cadastro", href: "/cadastro-links", icon: Link2, allowedRoles: ["Administrador", "Gestor", "Gestor Pleno", "Consultor", "Consultor Pleno", "Consultor em prévia", "Líder em treinamento", "Indicador", "Trainee", "Secretaria"] },
   { title: "Metas", href: "/metas", icon: Target, allowedRoles: ["Administrador", "Gestor Pleno", "Gestor"] },
   { title: "Mensagens Dinâmicas", href: "/mensagens-dinamicas", icon: Megaphone, allowedRoles: ["Administrador", "Gestor Pleno", "Gestor", "Consultor Pleno", "Consultor", "Secretaria", "Indicador", "Trainee"] },
   { title: "Live de Voz", href: "/live-voz", icon: Radio, allowedRoles: ["Administrador", "Gestor Pleno", "Gestor", "Consultor Pleno", "Consultor", "Secretaria", "Indicador", "Trainee"] },
+  { title: "Apresentação Comercial", href: "/apresentacao-comercial", icon: Presentation, allowedRoles: ["Administrador", "Gestor Pleno", "Gestor", "Consultor Pleno", "Consultor", "Secretaria", "Indicador", "Trainee"] },
   { title: "Credito Investimento", href: "/credito-investimento", icon: TrendingUp, allowedRoles: ["Administrador", "Gestor Pleno", "Gestor", "Consultor Pleno", "Consultor", "Secretaria", "Indicador", "Trainee"] },
+  { title: "Simulador Consórcio x Financiamento", href: "/credito-investimento/simulador", icon: Calculator, allowedRoles: ["Administrador", "Gestor Pleno", "Gestor", "Consultor Pleno", "Consultor", "Secretaria", "Indicador", "Trainee"] },
+  { title: "Playbooks", href: "/playbooks", icon: Book, allowedRoles: ["Administrador", "Gestor Pleno", "Gestor", "Consultor Pleno", "Consultor", "Consultor em prévia", "Líder em treinamento", "Indicador", "Trainee", "Secretaria"], requiredPermissions: ["playbooks.visualizar"] },
 ];
 
 export const ALL_NAV_ITEMS: NavItem[] = NAV_ITEMS_BASE.map((item) => {
+  // Preserve explicit requiredPermissions if set (e.g., Playbooks)
+  if (item.requiredPermissions && item.requiredPermissions.length > 0) {
+    return item;
+  }
+  if (item.requiredPermission) {
+    return item;
+  }
+
   const permissions = ROUTE_PERMISSIONS[item.href];
   if (!permissions) return item;
 
@@ -106,7 +121,7 @@ export function getNavItemsForRole(perfil: string | undefined, visibleModules: S
   return ALL_NAV_ITEMS.filter((item) => {
     if (!item.allowedRoles) return true;
     if (!item.allowedRoles.includes(effectivePerfil)) return false;
-    if (!ignoreVisibility && visibleModules.size > 0 && !visibleModules.has(item.href)) return false;
+    if (!ignoreVisibility && visibleModules.size > 0 && !visibleModules.has(item.title)) return false;
     return true;
   });
 }

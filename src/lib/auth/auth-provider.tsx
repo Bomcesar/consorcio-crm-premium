@@ -66,9 +66,9 @@ export function AuthProvider({ children }: { children: React.ReactNode }) {
       setUser(null);
     } finally {
       if (!mountedRef.current) {
-        setIsLoading(false);
         mountedRef.current = true;
       }
+      setIsLoading(false);
     }
   };
 

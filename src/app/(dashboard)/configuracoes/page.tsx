@@ -22,7 +22,7 @@ import {
   DialogTitle,
 } from "@/components/ui/dialog";
 import { useToast } from "@/hooks/use-toast";
-import { Loader2, Settings, User, Shield, Users as UsersIcon, Eye, EyeOff, KeyRound, Trash2 } from "lucide-react";
+import { Loader2, Settings, User, Shield, Users as UsersIcon, Eye, EyeOff, KeyRound, Trash2, FileText } from "lucide-react";
 import { createClient } from "@/lib/supabase/client";
 import { getAuthenticatedUser, hasPermission, canAssignProfile, canEditUserProfile } from "@/lib/auth-user";
 import { getProfiles, updateProfile } from "@/repositories/client/profiles.repository";
@@ -31,6 +31,7 @@ import { createUsuarioAction, resetSenhaUsuarioAction, deleteUsuarioAction } fro
 import { broadcastCadastroUsuario } from "@/lib/celebracao";
 import { ALL_NAV_ITEMS, PERFIS_VISIBILIDADE } from "@/config/navigation";
 import { notifyModuleVisibilityChanged } from "@/lib/module-visibility";
+import { PlaybooksAdmin } from "@/components/playbooks/PlaybooksAdmin";
 import {
   LEGACY_PERMISSION_CODES,
   canRemoveIndividualPermission,
@@ -39,7 +40,7 @@ import {
   getRemovableGrantIds,
 } from "@/lib/permission-rules";
 
-type TabValue = "perfil" | "usuarios" | "permissoes" | "visibilidade";
+type TabValue = "perfil" | "usuarios" | "permissoes" | "visibilidade" | "playbooks";
 
 type UsuarioForm = {
   nome: string;
@@ -793,6 +794,16 @@ export default function ConfiguracoesPage() {
                 Visibilidade dos módulos
               </Button>
             )}
+            {userRole === "Administrador" && (
+              <Button
+                variant={activeTab === "playbooks" ? "default" : "ghost"}
+                onClick={() => setActiveTab("playbooks")}
+                className="rounded-none border-b-2 border-transparent"
+              >
+                <FileText className="mr-2 h-4 w-4" />
+                Playbooks
+              </Button>
+            )}
           </div>
 
           {activeTab === "perfil" && (
@@ -1155,6 +1166,11 @@ export default function ConfiguracoesPage() {
                 )}
               </CardContent>
             </Card>
+)}
+          {activeTab === "playbooks" && userRole === "Administrador" && (
+            <div className="h-full">
+              <PlaybooksAdmin />
+            </div>
           )}
         </>
       )}

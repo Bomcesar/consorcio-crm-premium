@@ -64,7 +64,7 @@ export function ForgotPasswordForm() {
           <Gem className="h-7 w-7 text-primary" />
         </div>
         <div className="space-y-1">
-          <CardTitle className="text-2xl font-bold tracking-tight">CRM Consórcio Premium</CardTitle>
+          <CardTitle className="text-2xl font-bold tracking-tight">Sistema Operacional do Consultor</CardTitle>
           <CardDescription>Recupere o acesso à sua conta</CardDescription>
         </div>
       </CardHeader>

@@ -2,8 +2,8 @@ import type { Metadata } from "next";
 import "./globals.css";
 
 export const metadata: Metadata = {
-  title: "CRM Consórcio Premium",
-  description: "Sistema de gestão de clientes de consórcio",
+  title: "Sistema Operacional do Consultor",
+  description: "Sistema de gestão para consultores de consórcios",
   icons: { icon: "/favicon.svg" },
 };
 

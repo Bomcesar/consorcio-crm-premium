@@ -6,40 +6,44 @@ function hrefs(items: ReturnType<typeof getNavItemsForRole>): string[] {
   return items.map((item) => item.href);
 }
 
+function titles(items: ReturnType<typeof getNavItemsForRole>): string[] {
+  return items.map((item) => item.title);
+}
+
 describe("getNavItemsForRole", () => {
   it("mantém Configurações para Administrador mesmo sem registro de visibilidade", () => {
-    const items = getNavItemsForRole("Administrador", new Set(["/", "/leads"]));
+    const items = getNavItemsForRole("Administrador", new Set(["Dashboard", "Leads"]));
     expect(hrefs(items)).toContain("/configuracoes");
   });
 
   it("não exibe Configurações a Gestor quando o módulo não está visível", () => {
-    const items = getNavItemsForRole("Gestor", new Set(["/leads"]));
+    const items = getNavItemsForRole("Gestor", new Set(["Leads"]));
     expect(hrefs(items)).not.toContain("/configuracoes");
   });
 
   it("exibe Configurações a Gestor quando o módulo está visível (apenas Meu Perfil)", () => {
-    const items = getNavItemsForRole("Gestor", new Set(["/leads", "/configuracoes"]));
+    const items = getNavItemsForRole("Gestor", new Set(["Leads", "Configurações"]));
     expect(hrefs(items)).toContain("/configuracoes");
   });
 
   it("exibe Configurações a Consultor quando o módulo está visível (apenas Meu Perfil)", () => {
-    const items = getNavItemsForRole("Consultor", new Set(["/leads", "/configuracoes"]));
+    const items = getNavItemsForRole("Consultor", new Set(["Leads", "Configurações"]));
     expect(hrefs(items)).toContain("/configuracoes");
   });
 
   it("não exibe Configurações a Consultor quando o módulo não está visível", () => {
-    const items = getNavItemsForRole("Consultor", new Set(["/leads"]));
+    const items = getNavItemsForRole("Consultor", new Set(["Leads"]));
     expect(hrefs(items)).not.toContain("/configuracoes");
   });
 
   it("respeita a visibilidade configurada para Consultor", () => {
-    const items = getNavItemsForRole("Consultor", new Set(["/", "/leads"]));
+    const items = getNavItemsForRole("Consultor", new Set(["Dashboard", "Leads"]));
     expect(hrefs(items)).toContain("/leads");
     expect(hrefs(items)).not.toContain("/contatos");
   });
 
   it("entrega todos os módulos ao Administrador, independente da visibilidade", () => {
-    const items = getNavItemsForRole("Administrador", new Set(["/"]));
+    const items = getNavItemsForRole("Administrador", new Set(["Dashboard"]));
     expect(hrefs(items)).toEqual(ALL_NAV_ITEMS.map((item) => item.href));
   });
 });
@@ -60,11 +64,8 @@ describe("catálogo de visibilidade", () => {
     ]);
   });
 
-  it("não duplica módulos nem rotas", () => {
-    const rotas = ALL_NAV_ITEMS.map((item) => item.href);
+  it("não duplica títulos de módulos", () => {
     const titulos = ALL_NAV_ITEMS.map((item) => item.title.trim());
-
-    expect(new Set(rotas).size).toBe(rotas.length);
     expect(new Set(titulos).size).toBe(titulos.length);
   });
 

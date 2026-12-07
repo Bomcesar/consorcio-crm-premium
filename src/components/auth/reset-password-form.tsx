@@ -164,7 +164,7 @@ export function ResetPasswordForm() {
             <Gem className="h-7 w-7 text-primary" />
           </div>
           <div className="space-y-1">
-            <CardTitle className="text-2xl font-bold tracking-tight">CRM Consórcio Premium</CardTitle>
+            <CardTitle className="text-2xl font-bold tracking-tight">Sistema Operacional do Consultor</CardTitle>
             <CardDescription>Link inválido</CardDescription>
           </div>
         </CardHeader>
@@ -198,7 +198,7 @@ export function ResetPasswordForm() {
             <Gem className="h-7 w-7 text-primary" />
           </div>
           <div className="space-y-1">
-            <CardTitle className="text-2xl font-bold tracking-tight">CRM Consórcio Premium</CardTitle>
+            <CardTitle className="text-2xl font-bold tracking-tight">Sistema Operacional do Consultor</CardTitle>
             <CardDescription>Senha atualizada</CardDescription>
           </div>
         </CardHeader>
@@ -221,7 +221,7 @@ export function ResetPasswordForm() {
           <Gem className="h-7 w-7 text-primary" />
         </div>
         <div className="space-y-1">
-          <CardTitle className="text-2xl font-bold tracking-tight">CRM Consórcio Premium</CardTitle>
+          <CardTitle className="text-2xl font-bold tracking-tight">Sistema Operacional do Consultor</CardTitle>
           <CardDescription>Defina uma nova senha</CardDescription>
         </div>
       </CardHeader>

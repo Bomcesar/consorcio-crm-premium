@@ -27,7 +27,7 @@ export function Sidebar({ onNavigate }: SidebarProps) {
       const supabase = createClient();
 
       const [visibilityRes, leadsCount, clientesCount, indicadoresCount, parceirosCount, recrutamentoCount] = await Promise.all([
-        supabase.from("module_visibility").select("href, visivel").eq("perfil", authUser.perfil).eq("visivel", true),
+        supabase.from("module_visibility").select("modulo, visivel").eq("perfil", authUser.perfil),
         supabase.from("leads").select("*", { count: "exact", head: true }).eq("usuario_id", authUser.id),
         supabase.from("clientes").select("*", { count: "exact", head: true }).eq("usuario_id", authUser.id),
         supabase.from("indicadores").select("*", { count: "exact", head: true }).eq("usuario_id", authUser.id),
@@ -42,7 +42,17 @@ export function Sidebar({ onNavigate }: SidebarProps) {
         return;
       }
 
-      const visibleModules = new Set((visibilityRes.data ?? []).map((row) => row.href));
+      const visibilityMap = new Map<string, boolean>((visibilityRes.data ?? []).map((row) => [row.modulo, row.visivel]));
+      const visibleModules = new Set<string>();
+      for (const [modulo, visivel] of visibilityMap) {
+        if (visivel) visibleModules.add(modulo);
+      }
+      // Default to visible for modules not in the database
+      for (const item of getNavItemsForRole(authUser.perfil)) {
+        if (!visibilityMap.has(item.title)) {
+          visibleModules.add(item.title);
+        }
+      }
       const isAdminOrGestor = authUser.perfil === "Administrador" || authUser.perfil === "Gestor";
 
       const modulesWithData = new Set<string>();
@@ -109,9 +119,9 @@ export function Sidebar({ onNavigate }: SidebarProps) {
         </div>
         <div className="flex flex-col">
           <span className="text-sm font-bold leading-tight text-sidebar-foreground">
-            CRM Consórcio
+            Sistema Operacional
           </span>
-          <span className="text-xs text-muted-foreground">Premium</span>
+          <span className="text-xs text-muted-foreground">do Consultor</span>
         </div>
       </div>
 
@@ -161,9 +171,9 @@ export function Sidebar({ onNavigate }: SidebarProps) {
 
       <div className="border-t border-sidebar-border p-4">
         <div className="rounded-lg bg-sidebar-accent/50 p-3">
-          <p className="text-xs font-medium text-sidebar-foreground">Plano Premium</p>
+          <p className="text-xs font-medium text-sidebar-foreground">Sistema Operacional</p>
           <p className="mt-1 text-[11px] text-muted-foreground">
-            Gestão completa de consórcios
+            Gestão completa para consultores de consórcios
           </p>
         </div>
       </div>
